@@ -28,6 +28,11 @@ GREEN = (0, 255, 0)
 RED = (255, 0, 0)
 BLACK = (0, 0, 0)
 
+# constantes de tempo para a refatoração
+TEMPO_SEGREDO = 4000
+TEMPO_MIN_VOLTA = 10000
+DEBOUNCE_LINHA = 2000
+
 #fonte
 fonte_pixel = pygame.font.Font("assets/PressStart2P-Regular.ttf", 20)
 fonte_pixel2 = pygame.font.Font("assets/PressStart2P-Regular.ttf", 40)
@@ -132,6 +137,16 @@ def formatar_tempo(ms):
     formatado = f"{minuto:02}:{seg:02}.{mil:03}"
     return formatado
 
+def mostrar_cronometro():
+    tempo_atual = pygame.time.get_ticks() if cronometro_ativo else tempo_inicial
+    tempo_decorrido_ms = tempo_atual - tempo_inicial - tempo_pausado_total
+
+    tempo_formatado = formatar_tempo(tempo_decorrido_ms)
+
+    texto = fonte_pixel.render(tempo_formatado, True, WHITE)
+    texto_rect = texto.get_rect(center=(WIDTH // 2 + 500, 100))
+    screen.blit(texto, texto_rect)
+
 def desenhar_tela_inicial():
     screen.blit(inicio_img, (0, 45))
 
@@ -218,7 +233,7 @@ def segredo():
     segredo_sound.play()
     tempo_start = pygame.time.get_ticks()
     tempo_current = pygame.time.get_ticks()
-    while (tempo_current - tempo_start) < 4000:
+    while (tempo_current - tempo_start) < TEMPO_SEGREDO:
         tempo_current = pygame.time.get_ticks()
     pygame.quit()
 
@@ -339,14 +354,14 @@ while running:
 
         if (largada_rect.collidepoint(carro1["pos"])):
             
-            if now - last_cross_time > 2000:  # debounce a cada 2 segundos
+            if now - last_cross_time > DEBOUNCE_LINHA:  # debounce a cada 2 segundos
                 last_cross_time = now
 
                 if lap_started == True:  #tudo sobre a contagem de voltas
                     lap_time = now - lap_start_time
                     
                     #segredo hihi
-                    if lap_time <= 10000:
+                    if lap_time <= TEMPO_MIN_VOLTA:
                         estado = TELA_SEGREDO
                         
                     if estado != TELA_SEGREDO:
@@ -381,15 +396,7 @@ while running:
                 lap_start_time = now
 
 
-        #cronometro
-        tempo_atual = pygame.time.get_ticks() if cronometro_ativo else tempo_inicial
-        tempo_decorrido_ms = tempo_atual - tempo_inicial - tempo_pausado_total
-
-        tempo_formatado = formatar_tempo(tempo_decorrido_ms)
-
-        texto = fonte_pixel.render(tempo_formatado, True, WHITE)
-        texto_rect = texto.get_rect(center=(WIDTH // 2+500, 100))
-        screen.blit(texto, texto_rect)
+        mostrar_cronometro()
         
         #mostrar ultima volta
         if ultimo_tempo_volta:
